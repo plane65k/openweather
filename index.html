@@ -1,0 +1,802 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenWeather</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFB76C;
+            --on-primary: #FFFFFF;
+            --primary-container: #EADDFF;
+            --on-primary-container: #21005D;
+            --secondary: #625B71;
+            --on-secondary: #FFFFFF;
+            --secondary-container: #F0F8A4;
+            --on-secondary-container: #1D192B;
+            --tertiary: #7D5260;
+            --on-tertiary: #FFFFFF;
+            --tertiary-container: #FFD8E4;
+            --on-tertiary-container: #31111D;
+            --surface: #FEF7FF;
+            --surface-dim: #DED8E1;
+            --surface-bright: #FEF7FF;
+            --surface-container-lowest: #FFFFFF;
+            --surface-container-low: #F7F2FA;
+            --surface-container: #F0F8A4;
+            --surface-container-high: #ECE6F0;
+            --surface-container-highest: #E6E0E9;
+            --on-surface: #1C1B1F;
+            --on-surface-variant: #49454F;
+            --outline: #79747E;
+            --outline-variant: #CAC4D0;
+            --shadow: #000000;
+            --weather-condition: 'clear';
+            --bg-gradient: linear-gradient(135deg, #89CFF0 0%, #4682B4 100%);
+            --card-bg: #D9E9C4; 
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-xxl: 48px;
+            --font-family: 'Roboto', sans-serif;
+            --display-large: 57px;
+            --display-medium: 45px;
+            --display-small: 36px;
+            --headline-large: 32px;
+            --headline-medium: 28px;
+            --headline-small: 24px;
+            --title-large: 22px;
+            --title-medium: 16px;
+            --title-small: 14px;
+            --label-large: 14px;
+            --label-medium: 12px;
+            --label-small: 11px;
+            --body-large: 16px;
+            --body-medium: 14px;
+            --body-small: 12px;
+            --radius-xs: 4px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 28px;
+            --radius-full: 9999px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-gradient);
+            color: var(--on-surface);
+            min-height: 100vh;
+            padding: var(--spacing-md);
+            transition: background 1s ease;
+        }
+        
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        
+        .app-title {
+            font-size: var(--headline-large);
+            font-weight: 400;
+            color: var(--on-surface);
+        }
+        
+        .controls-container {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+        
+        .zip-input-container {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: var(--radius-full);
+            padding: var(--spacing-xs);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .zip-input {
+            border: none;
+            background: transparent;
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-size: var(--body-large);
+            color: var(--on-surface);
+            outline: none;
+            width: 120px;
+        }
+        
+        .zip-input::placeholder {
+            color: var(--on-surface-variant);
+        }
+        
+        .search-btn {
+            background: var(--primary);
+            color: var(--on-primary);
+            border: none;
+            border-radius: var(--radius-full);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            font-size: var(--body-large);
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: background-color 0.2s;
+        }
+        
+        .search-btn:hover {
+            background-color: color-mix(in srgb, var(--primary) 80%, black);
+        }
+        
+        .units-toggle {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: var(--radius-full);
+            padding: var(--spacing-xs);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .unit-btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            background: transparent;
+            color: var(--on-surface-variant);
+            font-size: var(--body-medium);
+            font-weight: 500;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+        }
+        
+        .unit-btn.active {
+            background: var(--secondary-container);
+            color: var(--on-secondary-container);
+        }
+        
+        .current-weather-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .location-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        
+        .location-name {
+            font-size: var(--headline-medium);
+            font-weight: 400;
+        }
+        
+        .current-date {
+            color: var(--on-surface-variant);
+            font-size: var(--body-medium);
+        }
+        
+        .current-weather-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-xl);
+        }
+        
+        .temperature-display {
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .current-temp {
+            font-size: var(--display-large);
+            font-weight: 300;
+            line-height: 1;
+        }
+        
+        .temp-unit {
+            font-size: var(--headline-small);
+            color: var(--on-surface-variant);
+            margin-top: var(--spacing-xs);
+        }
+        
+        .weather-condition {
+            font-size: var(--title-large);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .high-low-temp {
+            color: var(--on-surface-variant);
+            font-size: var(--body-large);
+        }
+        
+        .weather-icon {
+            width: 100px;
+            height: 100px;
+            margin-bottom: var(--spacing-md);
+            object-fit: contain;
+        }
+        
+        .weather-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-xl);
+        }
+        
+        .detail-card {
+            background: var(--surface-container);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .detail-icon {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+            color: var(--primary);
+        }
+        
+        .detail-label {
+            font-size: var(--label-medium);
+            color: var(--on-surface-variant);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .detail-value {
+            font-size: var(--title-medium);
+            font-weight: 500;
+        }
+        
+        .forecast-title {
+            font-size: var(--headline-small);
+            margin-bottom: var(--spacing-md);
+            color: var(--on-surface);
+        }
+        
+        .forecast-container {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .forecast-days {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: var(--spacing-md);
+        }
+        
+        .forecast-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--surface-container);
+            border-radius: var(--radius-lg);
+        }
+        
+        .forecast-date {
+            font-size: var(--body-medium);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .forecast-day-name {
+            font-size: var(--body-small);
+            color: var(--on-surface-variant);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .forecast-icon {
+            width: 50px;
+            height: 50px;
+            margin-bottom: var(--spacing-sm);
+            object-fit: contain;
+        }
+        
+        .forecast-temp-range {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-sm);
+        }
+        
+        .forecast-high {
+            font-weight: 500;
+        }
+        
+        .forecast-low {
+            color: var(--on-surface-variant);
+        }
+        
+        .app-footer {
+            text-align: center;
+            padding: var(--spacing-lg);
+            color: var(--on-surface-variant);
+            font-size: var(--body-small);
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xxl);
+            color: var(--on-surface);
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        @media (max-width: 768px) {
+            .app-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .controls-container {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .forecast-days {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            .weather-details-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            :root {
+                --headline-large: 28px;
+                --display-large: 48px;
+            }
+            .forecast-days {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .weather-details-grid {
+                grid-template-columns: 1fr;
+            }
+            .current-weather-main {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        .error-message {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            margin: var(--spacing-md) 0;
+            color: #dc3545;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="app-title">OpenWeather</h1>
+            <div class="controls-container">
+                <div class="zip-input-container">
+                    <input type="text" class="zip-input" id="zipInput" placeholder="ZIP Code" maxlength="5">
+                    <button class="search-btn" id="searchBtn">
+                        <span class="material-symbols-outlined">search</span>
+                        Search
+                    </button>
+                </div>
+                <div class="units-toggle">
+                    <button class="unit-btn active" id="fahrenheitBtn">°F</button>
+                    <button class="unit-btn" id="celsiusBtn">°C</button>
+                </div>
+            </div>
+        </header>
+        
+        <main id="weatherContent">
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading weather data...</p>
+            </div>
+        </main>
+        
+        <footer class="app-footer">
+            <p>Material Weather • Powered by Open-Meteo • Your ZIP code is saved locally</p>
+        </footer>
+    </div>
+
+    <script>
+        const DEFAULT_ZIP = "10001";
+        const OPEN_METEO_API = "https://api.open-meteo.com/v1/forecast";
+        const GEOCODING_API = "https://nominatim.openstreetmap.org/search";
+        
+        const WEATHER_ICONS = {
+            0: "https://openweathermap.org/img/wn/01d@2x.png",
+            1: "https://openweathermap.org/img/wn/02d@2x.png",
+            2: "https://openweathermap.org/img/wn/03d@2x.png",
+            3: "https://openweathermap.org/img/wn/04d@2x.png",
+            45: "https://openweathermap.org/img/wn/50d@2x.png",
+            48: "https://openweathermap.org/img/wn/50d@2x.png",
+            51: "https://openweathermap.org/img/wn/09d@2x.png",
+            53: "https://openweathermap.org/img/wn/09d@2x.png",
+            55: "https://openweathermap.org/img/wn/09d@2x.png",
+            56: "https://openweathermap.org/img/wn/09d@2x.png",
+            57: "https://openweathermap.org/img/wn/09d@2x.png",
+            61: "https://openweathermap.org/img/wn/10d@2x.png",
+            63: "https://openweathermap.org/img/wn/10d@2x.png",
+            65: "https://openweathermap.org/img/wn/10d@2x.png",
+            66: "https://openweathermap.org/img/wn/13d@2x.png",
+            67: "https://openweathermap.org/img/wn/13d@2x.png",
+            71: "https://openweathermap.org/img/wn/13d@2x.png",
+            73: "https://openweathermap.org/img/wn/13d@2x.png",
+            75: "https://openweathermap.org/img/wn/13d@2x.png",
+            77: "https://openweathermap.org/img/wn/13d@2x.png",
+            80: "https://openweathermap.org/img/wn/09d@2x.png",
+            81: "https://openweathermap.org/img/wn/09d@2x.png",
+            82: "https://openweathermap.org/img/wn/09d@2x.png",
+            85: "https://openweathermap.org/img/wn/13d@2x.png",
+            86: "https://openweathermap.org/img/wn/13d@2x.png",
+            95: "https://openweathermap.org/img/wn/11d@2x.png",
+            96: "https://openweathermap.org/img/wn/11d@2x.png",
+            99: "https://openweathermap.org/img/wn/11d@2x.png"
+        };
+        
+        const NIGHT_ICONS = {
+            0: "https://openweathermap.org/img/wn/01n@2x.png",
+            1: "https://openweathermap.org/img/wn/02n@2x.png",
+            2: "https://openweathermap.org/img/wn/03n@2x.png",
+            3: "https://openweathermap.org/img/wn/04n@2x.png"
+        };
+        
+        const WEATHER_DESCRIPTIONS = {
+            0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+            45: "Fog", 48: "Depositing rime fog",
+            51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle",
+            56: "Light freezing drizzle", 57: "Dense freezing drizzle",
+            61: "Slight rain", 63: "Moderate rain", 65: "Heavy rain",
+            66: "Light freezing rain", 67: "Heavy freezing rain",
+            71: "Slight snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
+            80: "Slight rain showers", 81: "Moderate rain showers", 82: "Violent rain showers",
+            85: "Slight snow showers", 86: "Heavy snow showers",
+            95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail"
+        };
+        
+        const WEATHER_BACKGROUNDS = {
+            "Clear": 'linear-gradient(135deg, #89CFF0 0%, #4682B4 100%)',
+            "Clouds": 'linear-gradient(135deg, #B0C4DE 0%, #778899 100%)',
+            "Rain": 'linear-gradient(135deg, #6C7B8B 0%, #2F4F4F 100%)',
+            "Drizzle": 'linear-gradient(135deg, #6C7B8B 0%, #2F4F4F 100%)',
+            "Thunderstorm": 'linear-gradient(135deg, #4A4A4A 0%, #2C3E50 100%)',
+            "Snow": 'linear-gradient(135deg, #E6E6FA 0%, #B0E0E6 100%)',
+            "Fog": 'linear-gradient(135deg, #D3D3D3 0%, #A9A9A9 100%)'
+        };
+        
+        const state = {
+            unit: 'fahrenheit',
+            zipCode: null,
+            weatherData: null,
+            locationData: null
+        };
+        
+        const zipInput = document.getElementById('zipInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const fahrenheitBtn = document.getElementById('fahrenheitBtn');
+        const celsiusBtn = document.getElementById('celsiusBtn');
+        const weatherContent = document.getElementById('weatherContent');
+        
+        function init() {
+            const savedZip = localStorage.getItem('weatherAppZipCode') || DEFAULT_ZIP;
+            zipInput.value = savedZip;
+            state.zipCode = savedZip;
+            setupEventListeners();
+            loadWeather(savedZip);
+        }
+        
+        function setupEventListeners() {
+            searchBtn.addEventListener('click', handleSearch);
+            zipInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSearch();
+            });
+            fahrenheitBtn.addEventListener('click', () => switchUnits('fahrenheit'));
+            celsiusBtn.addEventListener('click', () => switchUnits('celsius'));
+        }
+        
+        async function handleSearch() {
+            const zip = zipInput.value.trim();
+            if (zip.length === 5 && /^\d+$/.test(zip)) {
+                localStorage.setItem('weatherAppZipCode', zip);
+                state.zipCode = zip;
+                await loadWeather(zip);
+            } else {
+                showError("Please enter a valid 5-digit ZIP code");
+            }
+        }
+        
+        async function loadWeather(zipCode) {
+            try {
+                showLoading(true);
+                const location = await getCoordinatesFromZip(zipCode);
+                if (!location) {
+                    showError("ZIP code not found. Please try another.");
+                    return;
+                }
+                state.locationData = location;
+                const weather = await fetchWeatherData(location.lat, location.lon);
+                state.weatherData = weather;
+                renderWeather();
+            } catch (error) {
+                console.error('Error loading weather:', error);
+                showError("Failed to load weather data. Please try again.");
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+       async function getCoordinatesFromZip(zipCode) {
+    try {
+        const response = await fetch(
+            `${GEOCODING_API}?postalcode=${zipCode}&country=US&format=json&addressdetails=1&limit=1`,
+            { headers: { 'User-Agent': 'WeatherApp/1.0' } }
+        );
+        const data = await response.json();
+        if (!data.length) return null;
+
+        const result = data[0];
+        const address = result.address;
+
+        return {
+            lat: parseFloat(result.lat),
+            lon: parseFloat(result.lon),
+            city: address.city || address.town || address.village || address.hamlet || 'Unknown',
+            state: address.state_code || address.state || ''
+        };
+    } catch (error) {
+        console.error('Geocoding error:', error);
+        return null;
+    }
+}
+
+        
+        async function fetchWeatherData(lat, lon) {
+            const isCelsius = state.unit === 'celsius';
+            const tempUnit = isCelsius ? 'celsius' : 'fahrenheit';
+            const windUnit = isCelsius ? 'kmh' : 'mph';
+            const precipUnit = isCelsius ? 'mm' : 'inch';
+            const params = new URLSearchParams({
+                latitude: lat,
+                longitude: lon,
+                current: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m',
+                daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum',
+                temperature_unit: tempUnit,
+                wind_speed_unit: windUnit,
+                precipitation_unit: precipUnit,
+                timezone: 'auto',
+                forecast_days: 8
+            });
+            const response = await fetch(`${OPEN_METEO_API}?${params}`);
+            if (!response.ok) throw new Error('Weather API request failed');
+            return await response.json();
+        }
+        
+        function switchUnits(unit) {
+            if (state.unit === unit) return;
+            state.unit = unit;
+            if (unit === 'fahrenheit') {
+                fahrenheitBtn.classList.add('active');
+                celsiusBtn.classList.remove('active');
+            } else {
+                celsiusBtn.classList.add('active');
+                fahrenheitBtn.classList.remove('active');
+            }
+            if (state.zipCode) loadWeather(state.zipCode);
+        }
+        
+        function renderWeather() {
+            const { weatherData, locationData } = state;
+            if (!weatherData || !locationData) return;
+            const current = weatherData.current;
+            const daily = weatherData.daily;
+            const now = new Date();
+            const sunrise = new Date(daily.sunrise[0]);
+            const sunset = new Date(daily.sunset[0]);
+            const isNight = now < sunrise || now > sunset;
+            const weatherCode = current.weather_code;
+            let iconUrl = WEATHER_ICONS[weatherCode] || WEATHER_ICONS[0];
+            if (isNight && weatherCode <= 3 && NIGHT_ICONS[weatherCode]) {
+                iconUrl = NIGHT_ICONS[weatherCode];
+            }
+            const description = WEATHER_DESCRIPTIONS[weatherCode] || "Clear";
+            const mainCondition = getMainCondition(weatherCode);
+            updateBackground(mainCondition);
+            const unitSymbol = state.unit === 'celsius' ? 'C' : 'F';
+            const windUnit = state.unit === 'celsius' ? 'km/h' : 'mph';
+            const pressureUnit = state.unit === 'celsius' ? 'hPa' : 'inHg';
+            let pressure = Math.round(current.pressure_msl);
+            if (state.unit === 'fahrenheit') {
+                pressure = (current.pressure_msl * 0.02953).toFixed(2);
+            }
+            const windDir = getWindDirection(current.wind_direction_10m);
+            const hasReducedVisibility = weatherCode >= 45 && weatherCode <= 48;
+            const visibility = state.unit === 'fahrenheit' ?
+                (hasReducedVisibility ? '5 mi' : '10 mi') :
+                (hasReducedVisibility ? '8 km' : '16 km');
+            const sunriseTime = formatTime(daily.sunrise[0]);
+            const sunsetTime = formatTime(daily.sunset[0]);
+            const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+            const forecastHTML = daily.time.slice(1, 8).map((date, i) => {
+                const idx = i + 1;
+                const d = new Date(date);
+                const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+                const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const code = daily.weather_code[idx];
+                const fIconUrl = WEATHER_ICONS[code] || WEATHER_ICONS[0];
+                const fDesc = WEATHER_DESCRIPTIONS[code] || "Clear";
+                return `
+                    <div class="forecast-day">
+                        <div class="forecast-day-name">${dayName}</div>
+                        <div class="forecast-date">${dateStr}</div>
+                        <img class="forecast-icon" src="${fIconUrl}" alt="${fDesc}">
+                        <div class="forecast-temp-range">
+                            <span class="forecast-high">${Math.round(daily.temperature_2m_max[idx])}°</span>
+                            <span class="forecast-low">${Math.round(daily.temperature_2m_min[idx])}°</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            weatherContent.innerHTML = `
+                <section class="current-weather-card">
+                    <div class="location-info">
+                        <div>
+                            <h2 class="location-name">${locationData.city}, ${locationData.state}</h2>
+                            <p class="current-date">${dateStr}</p>
+                        </div>
+                        <div class="weather-condition">${description}</div>
+                    </div>
+                    <div class="current-weather-main">
+                        <div class="temperature-display">
+                            <span class="current-temp">${Math.round(current.temperature_2m)}</span>
+                            <span class="temp-unit">°${unitSymbol}</span>
+                        </div>
+                        <div>
+                            <img class="weather-icon" src="${iconUrl}" alt="${description}">
+                            <p class="high-low-temp">H: ${Math.round(daily.temperature_2m_max[0])}° L: ${Math.round(daily.temperature_2m_min[0])}°</p>
+                        </div>
+                    </div>
+                    <div class="weather-details-grid">
+                        <div class="detail-card">
+                            <span class="material-symbols-outlined detail-icon">air</span>
+                            <div class="detail-label">Wind</div>
+                            <div class="detail-value">${Math.round(current.wind_speed_10m)} ${windUnit} ${windDir}</div>
+                        </div>
+                        <div class="detail-card">
+                            <span class="material-symbols-outlined detail-icon">humidity_percentage</span>
+                            <div class="detail-label">Humidity</div>
+                            <div class="detail-value">${current.relative_humidity_2m}%</div>
+                        </div>
+                        <div class="detail-card">
+                            <span class="material-symbols-outlined detail-icon">person</span>
+                            <div class="detail-label">Feels Like</div>
+                            <div class="detail-value">${Math.round(current.apparent_temperature)}°</div>
+                        </div>
+                        <div class="detail-card">
+                            <span class="material-symbols-outlined detail-icon">compress</span>
+                            <div class="detail-label">Pressure</div>
+                            <div class="detail-value">${pressure} ${pressureUnit}</div>
+                        </div>
+                        <div class="detail-card">
+                            <span class="material-symbols-outlined detail-icon">visibility</span>
+                            <div class="detail-label">Visibility</div>
+                            <div class="detail-value">${visibility}</div>
+                        </div>
+                        <div class="detail-card">
+                            <span class="material-symbols-outlined detail-icon">sunny</span>
+                            <div class="detail-label">Sunrise</div>
+                            <div class="detail-value">${sunriseTime}</div>
+                        </div>
+                    </div>
+                </section>
+                <section class="forecast-container">
+                    <h3 class="forecast-title">7-Day Forecast</h3>
+                    <div class="forecast-days">
+                        ${forecastHTML}
+                    </div>
+                </section>
+            `;
+        }
+        
+        function getMainCondition(weatherCode) {
+            if (weatherCode === 0 || weatherCode === 1) return "Clear";
+            if (weatherCode <= 3) return "Clouds";
+            if (weatherCode >= 45 && weatherCode <= 48) return "Fog";
+            if (weatherCode >= 51 && weatherCode <= 67) return "Rain";
+            if (weatherCode >= 71 && weatherCode <= 86) return "Snow";
+            if (weatherCode >= 95) return "Thunderstorm";
+            return "Clear";
+        }
+        
+        function updateBackground(condition) {
+            const gradient = WEATHER_BACKGROUNDS[condition] || WEATHER_BACKGROUNDS["Clear"];
+            document.documentElement.style.setProperty('--bg-gradient', gradient);
+        }
+        
+        function getWindDirection(degrees) {
+            const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+            const index = Math.round((degrees % 360) / 22.5);
+            return directions[index % 16];
+        }
+        
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+        
+        function showLoading(show) {
+            if (show) {
+                weatherContent.innerHTML = `
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading weather data...</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function showError(message) {
+            weatherContent.innerHTML = `
+                <div class="error-message">
+                    <span class="material-symbols-outlined" style="font-size: 48px; margin-bottom: 16px;">error</span>
+                    <h3>Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+        
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</html>
